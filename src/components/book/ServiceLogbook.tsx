@@ -98,13 +98,29 @@ export function ServiceLogbook({ footer }: ServiceLogbookProps) {
                     aria-hidden="true"
                   >
                     <div className="paper-stack paper-stack--left" />
+                    <div className="paper-edge-bottom paper-edge-bottom--left" />
                   </div>
                   <div
                     className={`book-board book-board--right${spread <= 5 ? " is-visible" : ""}`}
                     aria-hidden="true"
                   >
                     <div className="paper-stack paper-stack--right" />
+                    <div className="paper-edge-bottom paper-edge-bottom--right" />
                   </div>
+
+                  {/* 3D Curved Cloth Spines when Book is Closed */}
+                  <div
+                    className={`book-closed-spine book-closed-spine--front${
+                      isClosedFront ? " is-visible" : ""
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <div
+                    className={`book-closed-spine book-closed-spine--back${
+                      isClosedBack ? " is-visible" : ""
+                    }`}
+                    aria-hidden="true"
+                  />
 
                   {/* Center Spine & Swallowtail Silk Ribbon Bookmark */}
                   <div
@@ -112,7 +128,9 @@ export function ServiceLogbook({ footer }: ServiceLogbookProps) {
                     aria-hidden="true"
                   />
                   <div
-                    className={`book-ribbon${spread >= 1 && spread <= 5 ? " is-visible" : ""}`}
+                    className={`book-ribbon is-visible${isClosedFront ? " is-closed-front" : ""}${
+                      isClosedBack ? " is-closed-back" : ""
+                    }`}
                     aria-hidden="true"
                   />
 
@@ -278,13 +296,28 @@ export function ServiceLogbook({ footer }: ServiceLogbookProps) {
             <div className="mobile-book-viewport">
               <div
                 ref={mobileStageRef}
-                className={`mobile-book-stage${isFlipping ? " is-flipping" : ""}`}
+                className={`mobile-book-stage${isClosedFront ? " is-closed-front" : ""}${
+                  isClosedBack ? " is-closed-back" : ""
+                }${isFlipping ? " is-flipping" : ""}`}
+                style={
+                  {
+                    "--left-pages": leftPages,
+                    "--right-pages": rightPages,
+                  } as CSSProperties
+                }
                 onPointerDown={onMobilePointerDown}
                 onPointerMove={onMobilePointerMove}
                 onPointerUp={onMobilePointerUp}
                 onPointerCancel={onMobilePointerCancel}
                 onClickCapture={onStageClickCapture}
               >
+                <div className="mobile-spine-edge" aria-hidden="true" />
+                <div className="mobile-paper-stack" aria-hidden="true" />
+                <div className="mobile-paper-bottom" aria-hidden="true" />
+                <div
+                  className={`mobile-book-ribbon${!isClosedBack ? " is-visible" : ""}`}
+                  aria-hidden="true"
+                />
                 <div className="mobile-book-cast" aria-hidden="true" />
 
                 {[

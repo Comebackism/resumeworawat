@@ -176,18 +176,46 @@ a {
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 12px 0;
+  padding: 10px 0 14px;
   perspective: 2200px;
   perspective-origin: 50% 47%;
 }
 
 .book-carrier {
+  --book-tilt-y: 0deg;
+  --book-tilt-x: 0deg;
+  --book-lift-y: 0px;
   position: relative;
   width: var(--book-width);
   height: var(--book-height);
   transform-style: preserve-3d;
-  transform: translateX(var(--book-shift, -25%));
+  transform: translateX(var(--book-shift, -25%)) translateY(var(--book-lift-y))
+    rotateY(var(--book-tilt-y)) rotateX(var(--book-tilt-x));
   transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.book-carrier.is-closed-front {
+  --book-tilt-y: -6deg;
+  --book-tilt-x: 1.6deg;
+}
+
+.book-carrier.is-closed-back {
+  --book-tilt-y: 6deg;
+  --book-tilt-x: 1.6deg;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .book-carrier.is-closed-front:not(.is-flipping):hover {
+    --book-tilt-y: -7.6deg;
+    --book-tilt-x: 2.2deg;
+    --book-lift-y: -4px;
+  }
+
+  .book-carrier.is-closed-back:not(.is-flipping):hover {
+    --book-tilt-y: 7.6deg;
+    --book-tilt-x: 2.2deg;
+    --book-lift-y: -4px;
+  }
 }
 
 .book-assembly {
@@ -206,10 +234,9 @@ a {
    HARDCOVER UNDER-BOARDS, DYNAMIC PAPER STACKS & SILK RIBBON
    ============================================================ */
 .book-board {
+  --board-lip: 5px;
   position: absolute;
   top: -6px;
-  bottom: -6px;
-  width: calc(50% + 6px);
   transform: translateZ(-3px);
   background-color: var(--cover);
   background-image:
@@ -217,85 +244,383 @@ a {
     repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.14) 0 1px, transparent 1px 4px),
     linear-gradient(180deg, var(--cover-light) 0%, var(--cover) 55%, var(--cover-deep) 100%);
   box-shadow:
-    0 38px 80px rgba(0, 0, 0, 0.56),
-    0 10px 22px rgba(0, 0, 0, 0.36),
+    0 42px 86px rgba(0, 0, 0, 0.62),
+    0 14px 28px rgba(0, 0, 0, 0.44),
+    0 3px 6px rgba(0, 0, 0, 0.35),
     inset 0 1px 0 rgba(255, 255, 255, 0.14);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 180ms ease 0ms;
+  transition:
+    opacity 180ms ease 0ms,
+    width 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    bottom 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    top 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.45s ease;
 }
 
 .book-board.is-visible {
   opacity: 1;
-  transition: opacity 220ms ease 220ms;
+  transition:
+    opacity 220ms ease 220ms,
+    width 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    bottom 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    top 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.45s ease;
 }
 
 .book-board--left {
-  left: -6px;
-  border-radius: 5px 0 0 5px;
+  --stack-w: calc(6px + var(--left-pages, 0) * 2px);
+  --stack-b: calc(3px + var(--left-pages, 0) * 0.8px);
+  right: calc(50% - 2px);
+  top: -6px;
+  bottom: calc(-1 * (var(--stack-b) + var(--board-lip)));
+  width: calc(50% + 2px + var(--stack-w) + var(--board-lip));
+  border-radius: 6px 0 0 6px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-right: 0;
 }
 
 .book-board--right {
-  right: -6px;
-  border-radius: 0 5px 5px 0;
+  --stack-w: calc(6px + var(--right-pages, 5) * 2px);
+  --stack-b: calc(3px + var(--right-pages, 5) * 0.8px);
+  left: calc(50% - 2px);
+  top: -6px;
+  bottom: calc(-1 * (var(--stack-b) + var(--board-lip)));
+  width: calc(50% + 2px + var(--stack-w) + var(--board-lip));
+  border-radius: 0 6px 6px 0;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-left: 0;
+}
+
+.book-carrier.is-closed-front .book-board--right {
+  --stack-w: 18px;
+  --stack-b: 7px;
+  top: 2px;
+  box-shadow:
+    18px 46px 88px rgba(0, 0, 0, 0.68),
+    8px 16px 28px rgba(0, 0, 0, 0.48),
+    2px 4px 8px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.book-carrier.is-closed-back .book-board--left {
+  --stack-w: 18px;
+  --stack-b: 7px;
+  top: 2px;
+  box-shadow:
+    -18px 46px 88px rgba(0, 0, 0, 0.68),
+    -8px 16px 28px rgba(0, 0, 0, 0.48),
+    -2px 4px 8px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .book-carrier.is-closed-front:not(.is-flipping):hover .book-board--right {
+    box-shadow:
+      24px 56px 104px rgba(0, 0, 0, 0.74),
+      10px 20px 34px rgba(0, 0, 0, 0.5),
+      3px 6px 10px rgba(0, 0, 0, 0.38),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  }
+
+  .book-carrier.is-closed-back:not(.is-flipping):hover .book-board--left {
+    box-shadow:
+      -24px 56px 104px rgba(0, 0, 0, 0.74),
+      -10px 20px 34px rgba(0, 0, 0, 0.5),
+      -3px 6px 10px rgba(0, 0, 0, 0.38),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  }
 }
 
 /* Dynamic layered cream paper stack thickness on left & right fore-edges */
 .paper-stack {
   position: absolute;
-  top: 6px;
-  bottom: 6px;
+  top: 8px;
+  bottom: var(--board-lip);
+  z-index: 2;
   background-color: #dfd4bd;
-  background-image: repeating-linear-gradient(
-    90deg,
-    #efe9d8 0 1px,
-    #cfc2a6 1px 2.2px
-  );
-  box-shadow: inset 0 0 4px rgba(19, 42, 66, 0.25);
-  transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    width 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    top 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.book-carrier.is-closed-front .paper-stack--right,
+.book-carrier.is-closed-back .paper-stack--left {
+  top: 2px;
 }
 
 .paper-stack--left {
-  left: 3px;
-  width: calc(2px + var(--left-pages, 0) * 1.6px);
+  left: var(--board-lip);
+  width: calc(var(--stack-w) + 4px);
   border-radius: 1px 0 0 1px;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(19, 42, 66, 0.2) 0%,
+      transparent 8%,
+      transparent 92%,
+      rgba(19, 42, 66, 0.24) 100%
+    ),
+    linear-gradient(
+      270deg,
+      rgba(19, 42, 66, 0.32) 0%,
+      rgba(255, 252, 244, 0.34) 44%,
+      rgba(19, 42, 66, 0.36) 100%
+    ),
+    repeating-linear-gradient(
+      90deg,
+      #f5efe1 0 1px,
+      #dfd2b8 1px 2px,
+      #c7b799 2px 3px
+    );
   box-shadow:
-    inset 1px 0 2px rgba(19, 42, 66, 0.28),
-    -1px 0 0 rgba(255, 255, 255, 0.25);
+    inset 1px 0 2px rgba(19, 42, 66, 0.3),
+    -1px 0 0 rgba(255, 255, 255, 0.22);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - var(--stack-b)),
+    var(--stack-w) calc(100% - var(--stack-b)),
+    0 100%
+  );
 }
 
 .paper-stack--right {
-  right: 3px;
-  width: calc(2px + var(--right-pages, 5) * 1.6px);
+  right: var(--board-lip);
+  width: calc(var(--stack-w) + 4px);
   border-radius: 0 1px 1px 0;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(19, 42, 66, 0.2) 0%,
+      transparent 8%,
+      transparent 92%,
+      rgba(19, 42, 66, 0.24) 100%
+    ),
+    linear-gradient(
+      90deg,
+      rgba(19, 42, 66, 0.32) 0%,
+      rgba(255, 252, 244, 0.34) 44%,
+      rgba(19, 42, 66, 0.36) 100%
+    ),
+    repeating-linear-gradient(
+      90deg,
+      #f5efe1 0 1px,
+      #dfd2b8 1px 2px,
+      #c7b799 2px 3px
+    );
   box-shadow:
-    inset -1px 0 2px rgba(19, 42, 66, 0.28),
-    1px 0 0 rgba(255, 255, 255, 0.25);
+    inset -1px 0 2px rgba(19, 42, 66, 0.3),
+    1px 0 0 rgba(255, 255, 255, 0.22);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 100%,
+    calc(100% - var(--stack-w)) calc(100% - var(--stack-b)),
+    0 calc(100% - var(--stack-b))
+  );
+}
+
+/* Bottom paper block edge meeting the fore-edge stack at a 45deg miter */
+.paper-edge-bottom {
+  position: absolute;
+  bottom: var(--board-lip);
+  height: calc(var(--stack-b) + 3px);
+  z-index: 1;
+  background-color: #d6c8ad;
+  transition: height 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.paper-edge-bottom--left {
+  left: var(--board-lip);
+  right: 4px;
+  border-radius: 0 0 0 1px;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(11, 28, 46, 0.36) 0%,
+      rgba(255, 252, 244, 0.2) 48%,
+      rgba(11, 28, 46, 0.32) 100%
+    ),
+    linear-gradient(
+      270deg,
+      rgba(11, 28, 46, 0.42) 0%,
+      rgba(19, 42, 66, 0.14) 16%,
+      transparent 45%
+    ),
+    repeating-linear-gradient(
+      180deg,
+      #f0e8d6 0 1px,
+      #d6c7aa 1px 2px,
+      #c0ae8d 2px 3px
+    );
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+}
+
+.paper-edge-bottom--right {
+  left: 4px;
+  right: var(--board-lip);
+  border-radius: 0 0 1px 0;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(11, 28, 46, 0.36) 0%,
+      rgba(255, 252, 244, 0.2) 48%,
+      rgba(11, 28, 46, 0.32) 100%
+    ),
+    linear-gradient(
+      90deg,
+      rgba(11, 28, 46, 0.42) 0%,
+      rgba(19, 42, 66, 0.14) 16%,
+      transparent 45%
+    ),
+    repeating-linear-gradient(
+      180deg,
+      #f0e8d6 0 1px,
+      #d6c7aa 1px 2px,
+      #c0ae8d 2px 3px
+    );
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+}
+
+/* 3D Curved Woven Cloth Spine when Book is Closed */
+.book-closed-spine {
+  position: absolute;
+  top: 0;
+  bottom: -12px;
+  width: 15px;
+  transform: translateZ(-0.6px);
+  background-color: var(--cover);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease 0ms;
+}
+
+.book-closed-spine.is-visible {
+  opacity: 1;
+  transition: opacity 220ms ease 200ms;
+}
+
+.book-closed-spine::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    transparent calc(16% - 3px),
+    rgba(255, 255, 255, 0.15) calc(16% - 1px),
+    rgba(217, 189, 143, 0.2) 16%,
+    rgba(0, 0, 0, 0.44) calc(16% + 2px),
+    transparent calc(16% + 4px),
+    transparent calc(38% - 3px),
+    rgba(255, 255, 255, 0.15) calc(38% - 1px),
+    rgba(217, 189, 143, 0.2) 38%,
+    rgba(0, 0, 0, 0.44) calc(38% + 2px),
+    transparent calc(38% + 4px),
+    transparent calc(62% - 3px),
+    rgba(255, 255, 255, 0.15) calc(62% - 1px),
+    rgba(217, 189, 143, 0.2) 62%,
+    rgba(0, 0, 0, 0.44) calc(62% + 2px),
+    transparent calc(62% + 4px),
+    transparent calc(84% - 3px),
+    rgba(255, 255, 255, 0.15) calc(84% - 1px),
+    rgba(217, 189, 143, 0.2) 84%,
+    rgba(0, 0, 0, 0.44) calc(84% + 2px),
+    transparent calc(84% + 4px),
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+.book-closed-spine--front {
+  right: 50%;
+  border-radius: 6px 0 0 6px;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 4px),
+    linear-gradient(
+      90deg,
+      #05111c 0%,
+      #0c2338 22%,
+      #1c456a 46%,
+      #143554 70%,
+      #071726 100%
+    );
+  box-shadow:
+    -6px 14px 24px rgba(0, 0, 0, 0.52),
+    inset 1px 0 0 rgba(255, 255, 255, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.5);
+}
+
+.book-closed-spine--back {
+  left: 50%;
+  border-radius: 0 6px 6px 0;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 4px),
+    linear-gradient(
+      270deg,
+      #05111c 0%,
+      #0c2338 22%,
+      #1c456a 46%,
+      #143554 70%,
+      #071726 100%
+    );
+  box-shadow:
+    6px 14px 24px rgba(0, 0, 0, 0.52),
+    inset -1px 0 0 rgba(255, 255, 255, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.5);
 }
 
 .book-spine-bridge {
   position: absolute;
-  top: -7px;
-  bottom: -7px;
+  top: -6px;
+  bottom: -12px;
   left: 50%;
-  width: 24px;
+  width: 30px;
   transform: translateX(-50%) translateZ(-2px);
   background: linear-gradient(
     90deg,
-    #081827 0%,
-    #143350 32%,
-    #0a1d2f 52%,
-    #143350 72%,
-    #081827 100%
+    #071522 0%,
+    #153655 28%,
+    #0a1d2f 50%,
+    #153655 72%,
+    #071522 100%
   );
-  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.48);
   opacity: 0;
   pointer-events: none;
   transition: opacity 180ms ease 0ms;
+}
+
+.book-spine-bridge::before,
+.book-spine-bridge::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  right: 5px;
+  height: 5px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--manila) 0 2px,
+    #183a59 2px 4px
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+
+.book-spine-bridge::before {
+  top: 3px;
+  border-radius: 2px 2px 0 0;
+}
+
+.book-spine-bridge::after {
+  bottom: 4px;
+  border-radius: 0 0 2px 2px;
 }
 
 .book-spine-bridge.is-visible {
@@ -303,13 +628,13 @@ a {
   transition: opacity 220ms ease 220ms;
 }
 
-/* Swallowtail Silk Ribbon Bookmark protruding below the center spine */
+/* Swallowtail Silk Ribbon Bookmark protruding below the center spine or closed cover */
 .book-ribbon {
   position: absolute;
-  bottom: -20px;
+  bottom: -24px;
   left: 50%;
   width: 16px;
-  height: 28px;
+  height: 32px;
   transform-origin: top center;
   transform: translateX(-50%) translateZ(-2.4px) rotate(var(--ribbon-sway, 0deg));
   background: linear-gradient(
@@ -320,19 +645,39 @@ a {
     #08556a 100%
   );
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
-  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.42));
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.44));
   opacity: 0;
   pointer-events: none;
   transition:
     opacity 180ms ease 0ms,
+    left 0.56s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.42s ease,
     transform 0.14s ease-out;
 }
 
 .book-ribbon.is-visible {
   opacity: 0.96;
   transition:
-    opacity 260ms ease 260ms,
+    opacity 260ms ease 220ms,
+    left 0.56s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.42s ease,
     transform 0.14s ease-out;
+}
+
+.book-ribbon.is-closed-front {
+  left: calc(50% + 52px);
+  bottom: -24px;
+  height: 28px;
+  transform: translateX(-50%) translateZ(-2.4px)
+    rotate(calc(-2.5deg + var(--ribbon-sway, 0deg)));
+}
+
+.book-ribbon.is-closed-back {
+  left: calc(50% - 52px);
+  bottom: -24px;
+  height: 28px;
+  transform: translateX(-50%) translateZ(-2.4px)
+    rotate(calc(2.5deg + var(--ribbon-sway, 0deg)));
 }
 
 /* Dynamic cast shadows onto stationary spread pages beneath turning leaf */
@@ -423,6 +768,20 @@ a {
   border-radius: 2px 0 0 2px;
 }
 
+.leaf-face--front:not(.leaf-face--hardcover) .page-surface {
+  box-shadow:
+    inset 0 0 0 1px rgba(19, 42, 66, 0.08),
+    inset -2px 0 3px rgba(19, 42, 66, 0.07),
+    inset 0 -1px 2px rgba(19, 42, 66, 0.06);
+}
+
+.leaf-face--back:not(.leaf-face--hardcover) .page-surface {
+  box-shadow:
+    inset 0 0 0 1px rgba(19, 42, 66, 0.08),
+    inset 2px 0 3px rgba(19, 42, 66, 0.07),
+    inset 0 -1px 2px rgba(19, 42, 66, 0.06);
+}
+
 .leaf-face--hardcover .page-surface {
   background: var(--cover);
   box-shadow: none;
@@ -461,12 +820,12 @@ a {
   border-radius: 99px;
 }
 
-/* Inner spine crease shadow on open paper pages */
+/* Inner spine crease & 3D arch curvature shading on open paper pages */
 .page-gutter-shadow {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 34px;
+  width: 64px;
   z-index: 4;
   pointer-events: none;
 }
@@ -475,20 +834,28 @@ a {
   left: 0;
   background: linear-gradient(
     90deg,
-    rgba(19, 42, 66, 0.16) 0%,
-    rgba(19, 42, 66, 0.06) 42%,
+    rgba(11, 28, 46, 0.34) 0%,
+    rgba(19, 42, 66, 0.19) 10%,
+    rgba(19, 42, 66, 0.08) 28%,
+    rgba(19, 42, 66, 0.02) 48%,
+    rgba(255, 253, 245, 0.26) 68%,
     transparent 100%
   );
+  box-shadow: inset 1px 0 0 rgba(7, 23, 37, 0.22);
 }
 
 .page-gutter-shadow--right {
   right: 0;
   background: linear-gradient(
     270deg,
-    rgba(19, 42, 66, 0.16) 0%,
-    rgba(19, 42, 66, 0.06) 42%,
+    rgba(11, 28, 46, 0.34) 0%,
+    rgba(19, 42, 66, 0.19) 10%,
+    rgba(19, 42, 66, 0.08) 28%,
+    rgba(19, 42, 66, 0.02) 48%,
+    rgba(255, 253, 245, 0.26) 68%,
     transparent 100%
   );
+  box-shadow: inset -1px 0 0 rgba(7, 23, 37, 0.22);
 }
 
 /* Dynamic 3D specular highlight & curl shading controlled via --flip-p & --flip-bend */
@@ -660,18 +1027,28 @@ a {
 
 .hardcover--front {
   padding-left: 44px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset -2px 0 2px rgba(255, 255, 255, 0.08),
+    inset -1px 0 0 rgba(255, 255, 255, 0.16),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.52);
 }
 
 .hardcover--back {
   padding-right: 44px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 2px 0 2px rgba(255, 255, 255, 0.08),
+    inset 1px 0 0 rgba(255, 255, 255, 0.16),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.52);
 }
 
-/* Debossed spine hinge groove */
+/* Deep French-groove spine hinge */
 .hardcover-spine-hinge {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 24px;
+  width: 28px;
   pointer-events: none;
 }
 
@@ -679,26 +1056,28 @@ a {
   left: 0;
   background: linear-gradient(
     90deg,
-    rgba(0, 0, 0, 0.38) 0%,
-    rgba(255, 255, 255, 0.06) 44%,
-    rgba(0, 0, 0, 0.42) 66%,
-    rgba(255, 255, 255, 0.09) 78%,
+    rgba(0, 0, 0, 0.48) 0%,
+    rgba(255, 255, 255, 0.08) 28%,
+    rgba(0, 0, 0, 0.56) 54%,
+    rgba(0, 0, 0, 0.36) 66%,
+    rgba(255, 255, 255, 0.13) 76%,
     transparent 100%
   );
-  border-right: 1px solid rgba(255, 255, 255, 0.05);
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .hardcover-spine-hinge--right {
   right: 0;
   background: linear-gradient(
     270deg,
-    rgba(0, 0, 0, 0.38) 0%,
-    rgba(255, 255, 255, 0.06) 44%,
-    rgba(0, 0, 0, 0.42) 66%,
-    rgba(255, 255, 255, 0.09) 78%,
+    rgba(0, 0, 0, 0.48) 0%,
+    rgba(255, 255, 255, 0.08) 28%,
+    rgba(0, 0, 0, 0.56) 54%,
+    rgba(0, 0, 0, 0.36) 66%,
+    rgba(255, 255, 255, 0.13) 76%,
     transparent 100%
   );
-  border-left: 1px solid rgba(255, 255, 255, 0.05);
+  border-left: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 /* Blind-debossed inner border & corner reinforcements */
@@ -1027,9 +1406,10 @@ a {
 .tab-rail {
   position: absolute;
   top: 26px;
-  left: calc(100% + 5px);
-  width: 114px;
+  left: calc(100% + 13px);
+  width: 118px;
   z-index: 4;
+  transform: translateZ(-3.5px);
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -1040,12 +1420,12 @@ a {
 
 .tab-rail.is-tucked {
   opacity: 0;
-  transform: translateX(-22px);
+  transform: translateX(-22px) translateZ(-3.5px);
   pointer-events: none;
 }
 
 .rail-label {
-  margin: 0 0 6px 12px;
+  margin: 0 0 6px 18px;
   font-family: var(--font-code-stack);
   font-size: 10px;
   letter-spacing: 0.18em;
@@ -1059,7 +1439,7 @@ a {
   align-items: center;
   gap: 8px;
   min-height: 44px;
-  padding: 8px 10px 8px 12px;
+  padding: 8px 10px 8px 18px;
   background: var(--manila);
   color: var(--navy);
   border: 1px solid var(--manila-dark);
@@ -2591,33 +2971,34 @@ a {
    ============================================================ */
 @media (max-width: 1320px) and (min-width: 960px) {
   :root {
-    --book-width: min(980px, calc(100vw - 184px));
+    --book-width: min(980px, calc(100vw - 188px));
   }
 
   .book-viewport {
-    padding: 10px 116px 10px 12px;
+    padding: 10px 124px 14px 12px;
   }
 
   .tab-rail {
-    width: 104px;
+    width: 110px;
   }
 }
 
 @media (max-width: 1140px) and (min-width: 960px) {
   :root {
-    --book-width: calc(100vw - 172px);
+    --book-width: calc(100vw - 188px);
   }
 
   .book-viewport {
-    padding: 10px 108px 10px 10px;
+    padding: 10px 116px 14px 16px;
   }
 
   .tab-rail {
-    width: 96px;
+    left: calc(100% + 12px);
+    width: 102px;
   }
 
   .tab {
-    padding: 8px 8px 8px 10px;
+    padding: 8px 8px 8px 16px;
     font-size: 0.75rem;
   }
 
@@ -2790,7 +3171,7 @@ a {
   }
 
   .workbench-stage {
-    gap: 12px;
+    gap: 16px;
     justify-content: flex-start;
   }
 
@@ -2804,18 +3185,200 @@ a {
     position: relative;
     width: 100%;
     height: clamp(510px, calc(100dvh - 166px), 760px);
-    padding: 5px;
-    border-radius: 5px;
-    background: linear-gradient(180deg, var(--cover-light) 0%, var(--cover-deep) 100%);
-    box-shadow:
-      0 26px 56px rgba(0, 0, 0, 0.5),
-      0 4px 12px rgba(0, 0, 0, 0.32);
+    padding: 0;
+    border-radius: 7px 6px 6px 7px;
     transform-style: preserve-3d;
+  }
+
+  .mobile-book-stage::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    transform: translateZ(-1.5px);
+    pointer-events: none;
+    background-color: var(--cover);
+    background-image:
+      repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 4px),
+      repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.14) 0 1px, transparent 1px 4px),
+      linear-gradient(180deg, var(--cover-light) 0%, var(--cover) 55%, var(--cover-deep) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow:
+      8px 26px 56px rgba(0, 0, 0, 0.58),
+      3px 10px 20px rgba(0, 0, 0, 0.42),
+      0 2px 6px rgba(0, 0, 0, 0.36),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  }
+
+  /* 3D Left Cloth Spine Edge with 3 Raised Bands */
+  .mobile-spine-edge {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 11px;
+    z-index: 2;
+    transform: translateZ(-0.5px);
+    border-radius: 6px 0 0 6px;
+    background-color: var(--cover);
+    background-image:
+      repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 4px),
+      linear-gradient(
+        90deg,
+        #05111c 0%,
+        #0c2338 24%,
+        #1c456a 52%,
+        #12304d 78%,
+        #071726 100%
+      );
+    box-shadow:
+      inset 1px 0 0 rgba(255, 255, 255, 0.14),
+      inset -1px 0 1px rgba(0, 0, 0, 0.48);
+    pointer-events: none;
+  }
+
+  .mobile-spine-edge::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-image: linear-gradient(
+      180deg,
+      transparent 0%,
+      transparent calc(22% - 3px),
+      rgba(255, 255, 255, 0.16) calc(22% - 1px),
+      rgba(217, 189, 143, 0.2) 22%,
+      rgba(0, 0, 0, 0.44) calc(22% + 2px),
+      transparent calc(22% + 4px),
+      transparent calc(50% - 3px),
+      rgba(255, 255, 255, 0.16) calc(50% - 1px),
+      rgba(217, 189, 143, 0.2) 50%,
+      rgba(0, 0, 0, 0.44) calc(50% + 2px),
+      transparent calc(50% + 4px),
+      transparent calc(78% - 3px),
+      rgba(255, 255, 255, 0.16) calc(78% - 1px),
+      rgba(217, 189, 143, 0.2) 78%,
+      rgba(0, 0, 0, 0.44) calc(78% + 2px),
+      transparent calc(78% + 4px),
+      transparent 100%
+    );
+    pointer-events: none;
+  }
+
+  /* Dynamic Mobile Right Paper Block */
+  .mobile-paper-stack {
+    position: absolute;
+    top: 7px;
+    bottom: 4px;
+    left: calc(100% - 16px);
+    width: calc(4px + var(--right-pages, 5) * 1.6px);
+    z-index: 2;
+    transform: translateZ(-0.8px);
+    background-color: #dfd4bd;
+    background-image:
+      linear-gradient(
+        180deg,
+        rgba(19, 42, 66, 0.2) 0%,
+        transparent 8%,
+        transparent 92%,
+        rgba(19, 42, 66, 0.24) 100%
+      ),
+      linear-gradient(
+        90deg,
+        rgba(19, 42, 66, 0.3) 0%,
+        rgba(255, 252, 244, 0.32) 45%,
+        rgba(19, 42, 66, 0.34) 100%
+      ),
+      repeating-linear-gradient(
+        90deg,
+        #f5efe1 0 1px,
+        #dfd2b8 1px 2px,
+        #c7b799 2px 3px
+      );
+    box-shadow: inset -1px 0 2px rgba(19, 42, 66, 0.3);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 1px calc(100% - 6px), 0 calc(100% - 6px));
+    pointer-events: none;
+    transition:
+      width 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.24s ease;
+  }
+
+  .mobile-book-stage.is-closed-back .mobile-paper-stack {
+    opacity: 0;
+  }
+
+  /* Mobile Bottom Paper Edge connecting smoothly to Right Paper Stack */
+  .mobile-paper-bottom {
+    position: absolute;
+    left: 11px;
+    right: calc(15px - (3px + var(--right-pages, 5) * 1.6px));
+    bottom: 4px;
+    height: 7px;
+    z-index: 1;
+    transform: translateZ(-0.9px);
+    background-color: #d6c8ad;
+    background-image:
+      linear-gradient(
+        180deg,
+        rgba(11, 28, 46, 0.36) 0%,
+        rgba(255, 252, 244, 0.2) 50%,
+        rgba(11, 28, 46, 0.3) 100%
+      ),
+      linear-gradient(
+        90deg,
+        rgba(11, 28, 46, 0.38) 0%,
+        rgba(19, 42, 66, 0.12) 18%,
+        transparent 45%
+      ),
+      repeating-linear-gradient(
+        180deg,
+        #f0e8d6 0 1px,
+        #d6c7aa 1px 2px,
+        #c0ae8d 2px 3px
+      );
+    pointer-events: none;
+    transition:
+      right 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.24s ease;
+  }
+
+  .mobile-book-stage.is-closed-back .mobile-paper-bottom {
+    opacity: 0;
+  }
+
+  /* Mobile Swallowtail Silk Ribbon */
+  .mobile-book-ribbon {
+    position: absolute;
+    bottom: -10px;
+    left: 42px;
+    width: 12px;
+    height: 18px;
+    z-index: 3;
+    transform: translateZ(-0.6px);
+    background: linear-gradient(
+      90deg,
+      #064253 0%,
+      #0b7794 42%,
+      #1598b5 56%,
+      #08556a 100%
+    );
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
+    filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.44));
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 220ms ease;
+  }
+
+  .mobile-book-ribbon.is-visible {
+    opacity: 0.96;
   }
 
   .mobile-book-cast {
     position: absolute;
-    inset: 5px;
+    top: 5px;
+    left: 10px;
+    right: 15px;
+    bottom: 10px;
     z-index: 12;
     transform: translateZ(1.4px);
     pointer-events: none;
@@ -2830,7 +3393,10 @@ a {
 
   .mobile-leaf {
     position: absolute;
-    inset: 5px;
+    top: 5px;
+    left: 10px;
+    right: 15px;
+    bottom: 10px;
     transform-origin: left center;
     transform-style: preserve-3d;
     backface-visibility: hidden;
@@ -2852,11 +3418,35 @@ a {
       linear-gradient(var(--grid) 1px, transparent 1px),
       linear-gradient(90deg, var(--grid) 1px, transparent 1px);
     background-size: 24px 24px;
+    box-shadow:
+      inset 0 0 0 1px rgba(19, 42, 66, 0.08),
+      inset -2px 0 3px rgba(19, 42, 66, 0.07),
+      inset 0 -1px 2px rgba(19, 42, 66, 0.06);
+  }
+
+  .mobile-leaf:not(.mobile-leaf--cover) .mobile-page-surface::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 26px;
+    z-index: 4;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      rgba(11, 28, 46, 0.22) 0%,
+      rgba(19, 42, 66, 0.09) 24%,
+      rgba(255, 253, 245, 0.16) 66%,
+      transparent 100%
+    );
+    box-shadow: inset 1px 0 0 rgba(7, 23, 37, 0.16);
   }
 
   .mobile-leaf--cover .mobile-page-surface {
     background: var(--cover);
     border-radius: 3px;
+    box-shadow: none;
   }
 
   .mobile-page-scroll {
@@ -3099,10 +3689,17 @@ a {
   .book-carrier,
   .book-board,
   .book-board.is-visible,
+  .book-closed-spine,
+  .book-closed-spine.is-visible,
   .book-spine-bridge,
   .book-spine-bridge.is-visible,
   .book-ribbon,
   .book-ribbon.is-visible,
+  .paper-stack,
+  .paper-edge-bottom,
+  .mobile-paper-stack,
+  .mobile-paper-bottom,
+  .mobile-book-ribbon,
   .tab-rail,
   .tab,
   .meter-cell.is-on,
@@ -3151,10 +3748,19 @@ a {
   .mobile-backdrop,
   .book-controls,
   .book-board,
+  .book-closed-spine,
   .book-spine-bridge,
   .book-ribbon,
+  .paper-stack,
+  .paper-edge-bottom,
   .book-cast-shadow,
+  .mobile-book-stage::before,
+  .mobile-spine-edge,
+  .mobile-paper-stack,
+  .mobile-paper-bottom,
+  .mobile-book-ribbon,
   .mobile-book-cast,
+  .mobile-page-surface::before,
   .dog-ear,
   .leaf-light,
   .page-gutter-shadow,
