@@ -108,7 +108,7 @@ export function ProjectsSection({
   };
 
   const leftPage = (
-    <div className="page page--left page--spread" id="projects">
+    <div className="page page--left page--spread page--projects-left" id="projects">
       <div className="section-head page-section-head">
         <h2 className="section-title" id="projects-title">
           ผลงานที่ใช้งานจริง
@@ -129,7 +129,7 @@ export function ProjectsSection({
         className="work-register"
         role="tablist"
         aria-label="รายการผลงาน"
-        aria-orientation="vertical"
+        aria-orientation={part === "both" ? "horizontal" : "vertical"}
       >
         {projects.map((item, index) => (
           <button
@@ -169,7 +169,7 @@ export function ProjectsSection({
   );
 
   const rightPage = (
-    <div className="page page--right page--spread">
+    <div className="page page--right page--spread page--projects-right">
       <div className="record-line">
         <span>Work order</span>
         <span>WO-{String(active + 1).padStart(2, "0")}</span>
