@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Anuphan, Chakra_Petch, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -29,6 +29,10 @@ export const metadata: Metadata = {
     "บันทึกการทำงานของวรวัฒน์ บุญเรือง นักพัฒนาเว็บและนักศึกษา IT มหาวิทยาลัยสงขลานครินทร์ พร้อมผลงานที่ deploy ใช้งานจริง",
 };
 
+export const viewport: Viewport = {
+  themeColor: "#071725",
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -41,7 +45,7 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body>
-        <a className="skip-link" href="#profile">
+        <a className="skip-link" href="#main-content">
           ข้ามไปยังเนื้อหา
         </a>
         {children}
