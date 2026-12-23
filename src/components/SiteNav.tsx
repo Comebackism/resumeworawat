@@ -15,7 +15,7 @@ export function TabRail({
   hasOpened,
   onSelectSpread,
 }: TabRailProps) {
-  const isClosed = currentSpread === 0 || currentSpread === MAX_SPREAD;
+  const isClosed = currentSpread === 0;
 
   const handleClick = (spread: number) => (event: MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();

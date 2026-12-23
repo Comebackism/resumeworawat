@@ -1,11 +1,11 @@
 "use client";
 
 import { useState, type CSSProperties, type ReactNode } from "react";
-import { BOOK_SPREADS, MAX_SPREAD, getBookShift } from "@/lib/bookConfig";
+import { BOOK_SPREADS, TOTAL_LEAVES, getBookShift } from "@/lib/bookConfig";
 import { useBookEngine } from "@/hooks/useBookEngine";
 import { BookLeaf } from "@/components/book/BookLeaf";
 import { BookControls } from "@/components/book/BookControls";
-import { BackCover, FrontCover } from "@/components/book/CoverPages";
+import { FrontCover } from "@/components/book/CoverPages";
 import { HeroSection } from "@/components/HeroSection";
 import { ExperienceSection } from "@/components/ExperienceSection";
 import { SkillsSection } from "@/components/SkillsSection";
@@ -50,9 +50,8 @@ export function ServiceLogbook({ footer }: ServiceLogbookProps) {
   const currentMeta = BOOK_SPREADS[spread] ?? BOOK_SPREADS[0];
   const bookShift = getBookShift(spread);
   const leftPages = Math.min(5, spread);
-  const rightPages = Math.min(5, MAX_SPREAD - spread);
+  const rightPages = Math.min(5, TOTAL_LEAVES - spread);
   const isClosedFront = spread === 0;
-  const isClosedBack = spread === MAX_SPREAD;
 
   return (
     <>
@@ -73,8 +72,8 @@ export function ServiceLogbook({ footer }: ServiceLogbookProps) {
             <div className="book-viewport">
               <div
                 className={`book-carrier${isClosedFront ? " is-closed-front" : ""}${
-                  isClosedBack ? " is-closed-back" : ""
-                }${isFlipping ? " is-flipping" : ""}`}
+                  isFlipping ? " is-flipping" : ""
+                }`}
                 style={
                   {
                     "--book-shift": bookShift,
@@ -101,36 +100,28 @@ export function ServiceLogbook({ footer }: ServiceLogbookProps) {
                     <div className="paper-edge-bottom paper-edge-bottom--left" />
                   </div>
                   <div
-                    className={`book-board book-board--right${spread <= 5 ? " is-visible" : ""}`}
+                    className="book-board book-board--right is-visible"
                     aria-hidden="true"
                   >
                     <div className="paper-stack paper-stack--right" />
                     <div className="paper-edge-bottom paper-edge-bottom--right" />
                   </div>
 
-                  {/* 3D Curved Cloth Spines when Book is Closed */}
+                  {/* 3D Curved Cloth Spine when Book is Closed */}
                   <div
                     className={`book-closed-spine book-closed-spine--front${
                       isClosedFront ? " is-visible" : ""
                     }`}
                     aria-hidden="true"
                   />
-                  <div
-                    className={`book-closed-spine book-closed-spine--back${
-                      isClosedBack ? " is-visible" : ""
-                    }`}
-                    aria-hidden="true"
-                  />
 
                   {/* Center Spine & Swallowtail Silk Ribbon Bookmark */}
                   <div
-                    className={`book-spine-bridge${spread >= 1 && spread <= 5 ? " is-visible" : ""}`}
+                    className={`book-spine-bridge${spread >= 1 ? " is-visible" : ""}`}
                     aria-hidden="true"
                   />
                   <div
-                    className={`book-ribbon is-visible${isClosedFront ? " is-closed-front" : ""}${
-                      isClosedBack ? " is-closed-back" : ""
-                    }`}
+                    className={`book-ribbon is-visible${isClosedFront ? " is-closed-front" : ""}`}
                     aria-hidden="true"
                   />
 
@@ -255,26 +246,18 @@ export function ServiceLogbook({ footer }: ServiceLogbookProps) {
                     leafRef={leafRefCallbacks[4]}
                   />
 
-                  {/* Leaf 5: Page 10 Contact Right (Recto) / Back Cover (Verso) */}
+                  {/* Leaf 5: Page 10 Contact Right (Recto) */}
                   <BookLeaf
                     index={5}
-                    isCover
                     isFrontVisible={spread === 5}
-                    isBackVisible={spread === 6}
-                    canTurnNext={spread === 5}
-                    canTurnPrev={spread === 6}
+                    isBackVisible={false}
+                    canTurnNext={false}
+                    canTurnPrev={false}
                     frontLabel="ติดต่อ"
-                    backLabel="ปกหลัง"
                     front={
                       <ContactSection
                         part="right"
                         onNavigate={(target) => goToSpread(target)}
-                      />
-                    }
-                    back={
-                      <BackCover
-                        onReopen={() => goToSpread(1)}
-                        onBackToContact={() => goToSpread(5)}
                       />
                     }
                     onTurnNext={turnNext}
@@ -292,13 +275,13 @@ export function ServiceLogbook({ footer }: ServiceLogbookProps) {
               </div>
             </div>
           ) : (
-            /* Mobile Single-Page 3D Flipbook (7 Spreads 0..6, 1-to-1 with Desktop) */
+            /* Mobile Single-Page 3D Flipbook (6 Spreads 0..5, 1-to-1 with Desktop) */
             <div className="mobile-book-viewport">
               <div
                 ref={mobileStageRef}
                 className={`mobile-book-stage${isClosedFront ? " is-closed-front" : ""}${
-                  isClosedBack ? " is-closed-back" : ""
-                }${isFlipping ? " is-flipping" : ""}`}
+                  isFlipping ? " is-flipping" : ""
+                }`}
                 style={
                   {
                     "--left-pages": leftPages,
@@ -314,10 +297,7 @@ export function ServiceLogbook({ footer }: ServiceLogbookProps) {
                 <div className="mobile-spine-edge" aria-hidden="true" />
                 <div className="mobile-paper-stack" aria-hidden="true" />
                 <div className="mobile-paper-bottom" aria-hidden="true" />
-                <div
-                  className={`mobile-book-ribbon${!isClosedBack ? " is-visible" : ""}`}
-                  aria-hidden="true"
-                />
+                <div className="mobile-book-ribbon is-visible" aria-hidden="true" />
                 <div className="mobile-book-cast" aria-hidden="true" />
 
                 {[
@@ -365,16 +345,6 @@ export function ServiceLogbook({ footer }: ServiceLogbookProps) {
                       <ContactSection
                         part="both"
                         onNavigate={(target) => goToSpread(target)}
-                      />
-                    ),
-                  },
-                  {
-                    index: 6,
-                    isCover: true,
-                    node: (
-                      <BackCover
-                        onReopen={() => goToSpread(1)}
-                        onBackToContact={() => goToSpread(5)}
                       />
                     ),
                   },

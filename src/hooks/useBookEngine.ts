@@ -42,7 +42,7 @@ interface DragState {
   samples: VelocitySample[];
   mode: "pending" | "turn" | "scroll";
   direction: "next" | "prev";
-  targetIndex: number; // desktop: leaf index 0..5; mobile: page index 0..6
+  targetIndex: number; // desktop: leaf index 0..5; mobile: page index 0..5
   rectWidth: number;
   fromDogEar: boolean;
   fromCover: boolean;
@@ -62,7 +62,7 @@ function useMediaQuery(query: string, serverFallback = false): boolean {
 }
 
 function getSpringForLeaf(index: number) {
-  return index === 0 || index === TOTAL_LEAVES - 1 ? COVER_SPRING : PAPER_SPRING;
+  return index === 0 ? COVER_SPRING : PAPER_SPRING;
 }
 
 function computePointerVelocity(samples: VelocitySample[]): number {
@@ -162,7 +162,7 @@ export function useBookEngine(isDrawerOpen = false): BookEngineReturn {
   const targetsRef = useRef<number[]>(Array(TOTAL_LEAVES).fill(0));
   const startTimesRef = useRef<number[]>(Array(TOTAL_LEAVES).fill(0));
 
-  // Mobile physics arrays (7 single pages)
+  // Mobile physics arrays (6 single pages)
   const mobileAnglesRef = useRef<number[]>(Array(TOTAL_SPREADS).fill(0));
   const mobileVelocitiesRef = useRef<number[]>(Array(TOTAL_SPREADS).fill(0));
   const mobileTargetsRef = useRef<number[]>(Array(TOTAL_SPREADS).fill(0));
@@ -449,8 +449,7 @@ export function useBookEngine(isDrawerOpen = false): BookEngineReturn {
             continue;
           }
 
-          const { stiffness, damping } =
-            i === 0 || i === TOTAL_SPREADS - 1 ? COVER_SPRING : PAPER_SPRING;
+          const { stiffness, damping } = i === 0 ? COVER_SPRING : PAPER_SPRING;
 
           for (let s = 0; s < subSteps; s += 1) {
             const disp = angles[i] - targets[i];
@@ -580,7 +579,7 @@ export function useBookEngine(isDrawerOpen = false): BookEngineReturn {
           : now + Math.min(order * CASCADE_STAGGER_MS, 420);
       });
 
-      // Mobile 7-page targets with smooth cascade stagger
+      // Mobile 6-page targets with smooth cascade stagger
       const mobileToFlip: number[] = [];
       for (let i = 0; i < TOTAL_SPREADS; i += 1) {
         const targetAngle = i < next ? MOBILE_OPEN_ANGLE : 0;
@@ -606,7 +605,7 @@ export function useBookEngine(isDrawerOpen = false): BookEngineReturn {
       });
 
       if (next !== prev && !options?.silent) {
-        const involvesCover = prev === 0 || next === 0 || prev === MAX_SPREAD || next === MAX_SPREAD;
+        const involvesCover = prev === 0 || next === 0;
         playPaperSound(involvesCover);
       }
 
@@ -811,15 +810,11 @@ export function useBookEngine(isDrawerOpen = false): BookEngineReturn {
         direction = "next";
         targetIndex = 0;
         fromCover = true;
-      } else if (cur === MAX_SPREAD && relX <= 0.52) {
-        direction = "prev";
-        targetIndex = TOTAL_LEAVES - 1;
-        fromCover = true;
-      } else if (cur > MIN_SPREAD && cur < MAX_SPREAD) {
+      } else if (cur > MIN_SPREAD) {
         if (relX >= 0.88 && cur < MAX_SPREAD) {
           direction = "next";
           targetIndex = cur;
-        } else if (relX <= 0.12 && cur > MIN_SPREAD) {
+        } else if (relX <= 0.12) {
           direction = "prev";
           targetIndex = cur - 1;
         }
@@ -994,7 +989,7 @@ export function useBookEngine(isDrawerOpen = false): BookEngineReturn {
         targetIndex: -1,
         rectWidth: rect.width,
         fromDogEar: false,
-        fromCover: spreadRef.current === MIN_SPREAD || spreadRef.current === MAX_SPREAD,
+        fromCover: spreadRef.current === MIN_SPREAD,
       };
     },
     [cancelAutoOpen],

@@ -1,6 +1,6 @@
 export const TOTAL_LEAVES = 6;
 export const MIN_SPREAD = 0;
-export const MAX_SPREAD = 6;
+export const MAX_SPREAD = 5;
 export const TOTAL_SPREADS = MAX_SPREAD - MIN_SPREAD + 1;
 
 export interface SpreadMeta {
@@ -75,16 +75,6 @@ export const BOOK_SPREADS: readonly SpreadMeta[] = [
     announcement: "หน้า 5 จาก 5 — ช่องทางติดต่อ",
     isContent: true,
   },
-  {
-    spread: 6,
-    id: "back-cover",
-    hash: "#back-cover",
-    label: "ปกหลัง",
-    code: "END",
-    pageRange: "BACK",
-    announcement: "ปกหลัง — จบสมุดบันทึกงานซ่อม",
-    isContent: false,
-  },
 ] as const;
 
 export const INDEX_TABS = BOOK_SPREADS.filter((item) => item.isContent);
@@ -104,7 +94,6 @@ export function spreadFromHash(hash: string): number | null {
 
 export function getBookShift(spread: number): string {
   if (spread <= MIN_SPREAD) return "-25%";
-  if (spread >= MAX_SPREAD) return "25%";
   return "0%";
 }
 

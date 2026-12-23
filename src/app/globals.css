@@ -199,20 +199,9 @@ a {
   --book-tilt-x: 1.6deg;
 }
 
-.book-carrier.is-closed-back {
-  --book-tilt-y: 6deg;
-  --book-tilt-x: 1.6deg;
-}
-
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .book-carrier.is-closed-front:not(.is-flipping):hover {
     --book-tilt-y: -7.6deg;
-    --book-tilt-x: 2.2deg;
-    --book-lift-y: -4px;
-  }
-
-  .book-carrier.is-closed-back:not(.is-flipping):hover {
-    --book-tilt-y: 7.6deg;
     --book-tilt-x: 2.2deg;
     --book-lift-y: -4px;
   }
@@ -303,31 +292,12 @@ a {
     inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
-.book-carrier.is-closed-back .book-board--left {
-  --stack-w: 18px;
-  --stack-b: 7px;
-  top: 2px;
-  box-shadow:
-    -18px 46px 88px rgba(0, 0, 0, 0.68),
-    -8px 16px 28px rgba(0, 0, 0, 0.48),
-    -2px 4px 8px rgba(0, 0, 0, 0.42),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
-}
-
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .book-carrier.is-closed-front:not(.is-flipping):hover .book-board--right {
     box-shadow:
       24px 56px 104px rgba(0, 0, 0, 0.74),
       10px 20px 34px rgba(0, 0, 0, 0.5),
       3px 6px 10px rgba(0, 0, 0, 0.38),
-      inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  }
-
-  .book-carrier.is-closed-back:not(.is-flipping):hover .book-board--left {
-    box-shadow:
-      -24px 56px 104px rgba(0, 0, 0, 0.74),
-      -10px 20px 34px rgba(0, 0, 0, 0.5),
-      -3px 6px 10px rgba(0, 0, 0, 0.38),
       inset 0 1px 0 rgba(255, 255, 255, 0.14);
   }
 }
@@ -344,8 +314,7 @@ a {
     top 0.42s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.book-carrier.is-closed-front .paper-stack--right,
-.book-carrier.is-closed-back .paper-stack--left {
+.book-carrier.is-closed-front .paper-stack--right {
   top: 2px;
 }
 
@@ -554,26 +523,6 @@ a {
     inset 0 -1px 0 rgba(0, 0, 0, 0.5);
 }
 
-.book-closed-spine--back {
-  left: 50%;
-  border-radius: 0 6px 6px 0;
-  background-image:
-    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 4px),
-    linear-gradient(
-      270deg,
-      #05111c 0%,
-      #0c2338 22%,
-      #1c456a 46%,
-      #143554 70%,
-      #071726 100%
-    );
-  box-shadow:
-    6px 14px 24px rgba(0, 0, 0, 0.52),
-    inset -1px 0 0 rgba(255, 255, 255, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.5);
-}
-
 .book-spine-bridge {
   position: absolute;
   top: -6px;
@@ -670,14 +619,6 @@ a {
   height: 28px;
   transform: translateX(-50%) translateZ(-2.4px)
     rotate(calc(-2.5deg + var(--ribbon-sway, 0deg)));
-}
-
-.book-ribbon.is-closed-back {
-  left: calc(50% - 52px);
-  bottom: -24px;
-  height: 28px;
-  transform: translateX(-50%) translateZ(-2.4px)
-    rotate(calc(2.5deg + var(--ribbon-sway, 0deg)));
 }
 
 /* Dynamic cast shadows onto stationary spread pages beneath turning leaf */
@@ -789,10 +730,6 @@ a {
 
 .leaf-face--front.leaf-face--hardcover .page-surface {
   border-radius: 2px 6px 6px 2px;
-}
-
-.leaf-face--back.leaf-face--hardcover .page-surface {
-  border-radius: 6px 2px 2px 6px;
 }
 
 .page-scroll-body {
@@ -985,25 +922,12 @@ a {
   animation: coverCornerBeckon 2.6s ease-in-out infinite;
 }
 
-.dog-ear--cover.dog-ear--left .dog-ear-fold {
-  width: 26px;
-  height: 26px;
-  background: linear-gradient(
-    45deg,
-    #d9bd8f 0%,
-    #e9d3ac 45%,
-    #f3efe3 49%,
-    rgba(0, 0, 0, 0.32) 51%,
-    transparent 56%
-  );
-}
-
 .dog-ear.is-beckoning .dog-ear-fold {
   animation: dogEarNudge 1.4s cubic-bezier(0.22, 1, 0.36, 1) 1;
 }
 
 /* ============================================================
-   FRONT & BACK HARDCOVERS (WOVEN PSU NAVY CLOTH)
+   FRONT HARDCOVER (WOVEN PSU NAVY CLOTH)
    ============================================================ */
 .hardcover {
   position: relative;
@@ -1034,15 +958,6 @@ a {
     inset 0 -2px 3px rgba(0, 0, 0, 0.52);
 }
 
-.hardcover--back {
-  padding-right: 44px;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    inset 2px 0 2px rgba(255, 255, 255, 0.08),
-    inset 1px 0 0 rgba(255, 255, 255, 0.16),
-    inset 0 -2px 3px rgba(0, 0, 0, 0.52);
-}
-
 /* Deep French-groove spine hinge */
 .hardcover-spine-hinge {
   position: absolute;
@@ -1066,20 +981,6 @@ a {
   border-right: 1px solid rgba(255, 255, 255, 0.06);
 }
 
-.hardcover-spine-hinge--right {
-  right: 0;
-  background: linear-gradient(
-    270deg,
-    rgba(0, 0, 0, 0.48) 0%,
-    rgba(255, 255, 255, 0.08) 28%,
-    rgba(0, 0, 0, 0.56) 54%,
-    rgba(0, 0, 0, 0.36) 66%,
-    rgba(255, 255, 255, 0.13) 76%,
-    transparent 100%
-  );
-  border-left: 1px solid rgba(255, 255, 255, 0.06);
-}
-
 /* Blind-debossed inner border & corner reinforcements */
 .hardcover-frame {
   position: absolute;
@@ -1091,10 +992,6 @@ a {
 
 .hardcover--front .hardcover-frame {
   left: 32px;
-}
-
-.hardcover--back .hardcover-frame {
-  right: 32px;
 }
 
 .hardcover-corner {
@@ -1118,20 +1015,6 @@ a {
   right: -1px;
   border-bottom-width: 2px;
   border-right-width: 2px;
-}
-
-.hardcover-corner--tl {
-  top: -1px;
-  left: -1px;
-  border-top-width: 2px;
-  border-left-width: 2px;
-}
-
-.hardcover-corner--bl {
-  bottom: -1px;
-  left: -1px;
-  border-bottom-width: 2px;
-  border-left-width: 2px;
 }
 
 .hardcover-inner {
@@ -1298,93 +1181,11 @@ a {
   box-shadow: 0 12px 24px rgba(0, 0, 0, 0.4);
 }
 
-.cover-ghost-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 10px 18px;
-  background: transparent;
-  color: var(--paper);
-  border: 1px solid rgba(217, 189, 143, 0.4);
-  border-radius: 2px;
-  font-family: var(--font-display-stack);
-  font-size: 0.86rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background 0.18s ease,
-    border-color 0.18s ease,
-    transform 0.18s ease;
-}
-
-.cover-ghost-btn:hover {
-  background: rgba(217, 189, 143, 0.12);
-  border-color: rgba(217, 189, 143, 0.72);
-  transform: translateY(-1px);
-}
-
 .cover-hint-note {
   font-family: var(--font-code-stack);
   font-size: 10px;
   letter-spacing: 0.1em;
   color: rgba(243, 239, 227, 0.76);
-}
-
-/* Back Cover Debossed Emblem */
-.hardcover-inner--back {
-  justify-content: center;
-  align-items: center;
-  gap: 32px;
-  text-align: center;
-}
-
-.back-cover-seal {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-}
-
-.back-monogram {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 68px;
-  height: 68px;
-  border: 1px solid rgba(217, 189, 143, 0.34);
-  box-shadow:
-    inset 0 2px 6px rgba(0, 0, 0, 0.45),
-    0 1px 0 rgba(255, 255, 255, 0.08);
-  color: rgba(217, 189, 143, 0.56);
-  font-family: var(--font-display-stack);
-  font-size: 2rem;
-  font-weight: 700;
-}
-
-.back-deboss-code {
-  margin: 4px 0 0;
-  font-family: var(--font-code-stack);
-  font-size: 11px;
-  letter-spacing: 0.24em;
-  color: rgba(217, 189, 143, 0.68);
-  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.65);
-}
-
-.back-deboss-sub {
-  margin: 0;
-  font-family: var(--font-code-stack);
-  font-size: 10px;
-  letter-spacing: 0.16em;
-  color: rgba(243, 239, 227, 0.72);
-}
-
-.back-cover-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
 }
 
 /* ============================================================
@@ -3303,10 +3104,6 @@ a {
       opacity 0.24s ease;
   }
 
-  .mobile-book-stage.is-closed-back .mobile-paper-stack {
-    opacity: 0;
-  }
-
   /* Mobile Bottom Paper Edge connecting smoothly to Right Paper Stack */
   .mobile-paper-bottom {
     position: absolute;
@@ -3340,10 +3137,6 @@ a {
     transition:
       right 0.38s cubic-bezier(0.22, 1, 0.36, 1),
       opacity 0.24s ease;
-  }
-
-  .mobile-book-stage.is-closed-back .mobile-paper-bottom {
-    opacity: 0;
   }
 
   /* Mobile Swallowtail Silk Ribbon */
@@ -3579,10 +3372,6 @@ a {
 
   .hardcover--front {
     padding-left: 34px;
-  }
-
-  .hardcover--back {
-    padding-right: 34px;
   }
 
   .cover-plate {

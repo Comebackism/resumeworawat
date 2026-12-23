@@ -11,9 +11,9 @@ interface BookLeafProps {
   canTurnPrev: boolean;
   hintNudge?: boolean;
   frontLabel: string;
-  backLabel: string;
+  backLabel?: string;
   front: ReactNode;
-  back: ReactNode;
+  back?: ReactNode;
   onTurnNext: () => void;
   onTurnPrev: () => void;
   leafRef: (el: HTMLDivElement | null) => void;
@@ -36,7 +36,6 @@ export function BookLeaf({
   leafRef,
 }: BookLeafProps) {
   const isFrontCover = index === 0;
-  const isBackCover = index === 5;
 
   return (
     <div
@@ -79,36 +78,34 @@ export function BookLeaf({
       </div>
 
       {/* VERSO (Back Face, visible at -180deg on left half) */}
-      <div
-        className={`leaf-face leaf-face--back${isBackCover ? " leaf-face--hardcover" : ""}`}
-        aria-hidden={!isBackVisible}
-        inert={!isBackVisible ? true : undefined}
-      >
-        <div className="page-surface">
-          <div className={`page-scroll-body${isBackCover ? " page-scroll-body--cover" : ""}`}>
-            {back}
-          </div>
+      {back ? (
+        <div
+          className="leaf-face leaf-face--back"
+          aria-hidden={!isBackVisible}
+          inert={!isBackVisible ? true : undefined}
+        >
+          <div className="page-surface">
+            <div className="page-scroll-body">{back}</div>
 
-          {!isBackCover ? (
             <div className="page-gutter-shadow page-gutter-shadow--right" aria-hidden="true" />
-          ) : null}
 
-          <div className="leaf-light leaf-light--back" aria-hidden="true" />
+            <div className="leaf-light leaf-light--back" aria-hidden="true" />
 
-          {canTurnPrev && isBackVisible ? (
-            <button
-              type="button"
-              className={`dog-ear dog-ear--left${isBackCover ? " dog-ear--cover" : ""}`}
-              data-dogear="prev"
-              onClick={onTurnPrev}
-              aria-label={`พลิกย้อนกลับจาก${backLabel}`}
-              title="พลิกหน้าก่อนหน้า"
-            >
-              <span className="dog-ear-fold" aria-hidden="true" />
-            </button>
-          ) : null}
+            {canTurnPrev && isBackVisible ? (
+              <button
+                type="button"
+                className="dog-ear dog-ear--left"
+                data-dogear="prev"
+                onClick={onTurnPrev}
+                aria-label={`พลิกย้อนกลับจาก${backLabel ?? ""}`}
+                title="พลิกหน้าก่อนหน้า"
+              >
+                <span className="dog-ear-fold" aria-hidden="true" />
+              </button>
+            ) : null}
+          </div>
         </div>
-      </div>
+      ) : null}
     </div>
   );
 }

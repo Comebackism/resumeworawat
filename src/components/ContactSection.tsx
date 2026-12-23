@@ -2,7 +2,6 @@
 
 import {
   FiArrowUpRight,
-  FiBook,
   FiGithub,
   FiLinkedin,
   FiMail,
@@ -129,13 +128,6 @@ export function ContactSection({
 
         {onNavigate ? (
           <div className="book-end-actions">
-            <button
-              type="button"
-              className="btn btn--ink"
-              onClick={() => onNavigate(6)}
-            >
-              <FiBook size={14} aria-hidden="true" /> ปิดปกหลัง
-            </button>
             <button
               type="button"
               className="btn btn--outline"
