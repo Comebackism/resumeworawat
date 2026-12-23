@@ -56,12 +56,6 @@ export function HeroSection({
           </h1>
           <p className="hero-name-en">{resumeData.nameEn}</p>
           <p className="hero-role">{resumeData.title}</p>
-          <span className={`stamp hero-status-stamp${hasOpened ? " is-stamped" : ""}`}>
-            <span className="stamp-dot" aria-hidden="true" />
-            <span className="stamp-th">พร้อมเริ่มงาน</span>
-            <span className="stamp-sep" aria-hidden="true" />
-            <small>Open to work</small>
-          </span>
         </div>
       </div>
 
@@ -89,25 +83,34 @@ export function HeroSection({
 
       <p className="hero-bio">{resumeData.bio}</p>
 
-      <div className="hero-actions">
-        <a className="btn btn--ink" href="#projects" onClick={handleJump(4)}>
-          ดูบันทึกผลงาน <FiArrowUpRight size={16} aria-hidden="true" />
-        </a>
-        <a className="btn btn--outline" href="#contact" onClick={handleJump(5)}>
-          ติดต่อ
-        </a>
-      </div>
+      <div className="hero-bottom-row">
+        <div className="hero-bottom-main">
+          <div className="hero-actions">
+            <a className="btn btn--ink" href="#projects" onClick={handleJump(4)}>
+              ดูบันทึกผลงาน <FiArrowUpRight size={16} aria-hidden="true" />
+            </a>
+            <a className="btn btn--outline" href="#contact" onClick={handleJump(5)}>
+              ติดต่อ
+            </a>
+          </div>
 
-      <div className="hero-social">
-        <a href={resumeData.github} target="_blank" rel="noopener noreferrer">
-          <FiGithub size={13} aria-hidden="true" /> GitHub
-        </a>
-        <a href={resumeData.linkedin} target="_blank" rel="noopener noreferrer">
-          <FiLinkedin size={13} aria-hidden="true" /> LinkedIn
-        </a>
-        <a href={`mailto:${resumeData.email}`}>
-          <FiMail size={13} aria-hidden="true" /> Email
-        </a>
+          <div className="hero-social">
+            <a href={resumeData.github} target="_blank" rel="noopener noreferrer">
+              <FiGithub size={13} aria-hidden="true" /> GitHub
+            </a>
+            <a href={resumeData.linkedin} target="_blank" rel="noopener noreferrer">
+              <FiLinkedin size={13} aria-hidden="true" /> LinkedIn
+            </a>
+            <a href={`mailto:${resumeData.email}`}>
+              <FiMail size={13} aria-hidden="true" /> Email
+            </a>
+          </div>
+        </div>
+
+        <span className={`stamp hero-corner-stamp${hasOpened ? " is-stamped" : ""}`}>
+          พร้อมเริ่มงาน
+          <small>Open to work</small>
+        </span>
       </div>
 
       <div className="hero-foot">
