@@ -11,7 +11,6 @@ import {
 import { BOOK_SPREADS, TOTAL_LEAVES, getBookShift } from "@/lib/bookConfig";
 import { useBookEngine } from "@/hooks/useBookEngine";
 import { BookLeaf } from "@/components/book/BookLeaf";
-import { BookControls } from "@/components/book/BookControls";
 import { FrontCover } from "@/components/book/CoverPages";
 import {
   LogbookToast,
@@ -74,8 +73,6 @@ export function ServiceLogbook({ footer }: ServiceLogbookProps) {
     isFlipping,
     hasOpened,
     hintNudge,
-    soundEnabled,
-    toggleSound,
     goToSpread,
     turnNext,
     turnPrev,
@@ -97,14 +94,6 @@ export function ServiceLogbook({ footer }: ServiceLogbookProps) {
   const handleOpenBook = useCallback(() => {
     goToSpread(1);
   }, [goToSpread]);
-
-  const handleToggleSound = useCallback(() => {
-    const next = toggleSound();
-    showToast({
-      message: next ? "เปิดเสียงพลิกกระดาษแล้ว" : "ปิดเสียงพลิกกระดาษแล้ว",
-      tone: next ? "sound-on" : "sound-off",
-    });
-  }, [toggleSound, showToast]);
 
   const currentMeta = BOOK_SPREADS[spread] ?? BOOK_SPREADS[0];
   const bookShift = getBookShift(spread);
@@ -439,15 +428,6 @@ export function ServiceLogbook({ footer }: ServiceLogbookProps) {
               </div>
             </div>
           )}
-
-          <BookControls
-            spread={spread}
-            soundEnabled={soundEnabled}
-            onPrev={turnPrev}
-            onNext={turnNext}
-            onSelectSpread={goToSpread}
-            onToggleSound={handleToggleSound}
-          />
         </div>
 
         {footer}
