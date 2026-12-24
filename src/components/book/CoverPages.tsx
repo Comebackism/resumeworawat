@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import type { MouseEvent } from "react";
+import { memo, type MouseEvent } from "react";
 import { FiArrowRight, FiBookOpen } from "react-icons/fi";
 import { resumeData } from "@/lib/data";
 
@@ -11,9 +11,13 @@ function isControlClick(target: EventTarget | null): boolean {
 
 interface FrontCoverProps {
   onOpen: () => void;
+  isMobile?: boolean;
 }
 
-export function FrontCover({ onOpen }: FrontCoverProps) {
+export const FrontCover = memo(function FrontCover({
+  onOpen,
+  isMobile = false,
+}: FrontCoverProps) {
   const handleSurfaceClick = (event: MouseEvent<HTMLDivElement>) => {
     if (isControlClick(event.target)) return;
     onOpen();
@@ -69,9 +73,11 @@ export function FrontCover({ onOpen }: FrontCoverProps) {
             <span>เปิดสมุดบันทึก</span>
             <FiArrowRight size={15} aria-hidden="true" />
           </button>
-          <span className="cover-hint-note">คลิกหรือลากปกเพื่อเปิดอ่าน</span>
+          <span className="cover-hint-note">
+            {isMobile ? "แตะปุ่มหรือปัดซ้ายเพื่อเปิดอ่าน" : "คลิกหรือลากปกเพื่อเปิดอ่าน"}
+          </span>
         </div>
       </div>
     </div>
   );
-}
+});

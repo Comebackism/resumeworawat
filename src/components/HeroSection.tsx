@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import type { MouseEvent } from "react";
+import { memo, type MouseEvent } from "react";
 import { FiArrowUpRight, FiGithub, FiLinkedin, FiMail } from "react-icons/fi";
 import { resumeData } from "@/lib/data";
 
@@ -11,7 +11,7 @@ export interface HeroSectionProps {
   hasOpened?: boolean;
 }
 
-export function HeroSection({
+export const HeroSection = memo(function HeroSection({
   part = "both",
   onNavigate,
   hasOpened = true,
@@ -147,7 +147,10 @@ export function HeroSection({
               </span>
             </span>
             <span className="log-end">
-              <span className="log-status">{project.status}</span>
+              <span className="log-status">
+                <span className="live-dot" aria-hidden="true" />
+                {project.status}
+              </span>
               <FiArrowUpRight className="log-arrow" size={14} aria-hidden="true" />
             </span>
           </a>
@@ -185,4 +188,4 @@ export function HeroSection({
       {rightPage}
     </section>
   );
-}
+});

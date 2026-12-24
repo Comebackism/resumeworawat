@@ -1,49 +1,25 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { FiCheck, FiCode, FiCopy, FiExternalLink } from "react-icons/fi";
+import { memo, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { FiCheck, FiCode, FiCopy, FiExternalLink, FiKey } from "react-icons/fi";
 import { resumeData } from "@/lib/data";
+import { copyTextToClipboard } from "@/lib/clipboard";
+import type { ToastPayload } from "@/components/book/LogbookToast";
 
 const projects = resumeData.projects;
-
-async function copyTextToClipboard(text: string): Promise<boolean> {
-  if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
-    try {
-      await navigator.clipboard.writeText(text);
-      return true;
-    } catch {
-      // Fall through to legacy fallback
-    }
-  }
-
-  if (typeof document === "undefined") return false;
-  try {
-    const textarea = document.createElement("textarea");
-    textarea.value = text;
-    textarea.setAttribute("readonly", "");
-    textarea.style.position = "fixed";
-    textarea.style.top = "-9999px";
-    textarea.style.opacity = "0";
-    document.body.appendChild(textarea);
-    textarea.select();
-    const ok = document.execCommand("copy");
-    document.body.removeChild(textarea);
-    return ok;
-  } catch {
-    return false;
-  }
-}
 
 export interface ProjectsSectionProps {
   part?: "left" | "right" | "both";
   activeIndex?: number;
   onSelectIndex?: (index: number) => void;
+  onNotify?: (payload: ToastPayload) => void;
 }
 
-export function ProjectsSection({
+export const ProjectsSection = memo(function ProjectsSection({
   part = "both",
   activeIndex,
   onSelectIndex,
+  onNotify,
 }: ProjectsSectionProps) {
   const [localActive, setLocalActive] = useState(0);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
@@ -62,10 +38,20 @@ export function ProjectsSection({
     };
   }, []);
 
-  const handleCopy = async (key: string, value: string) => {
+  const handleCopy = async (key: string, value: string, roleLabel: string) => {
     const copied = await copyTextToClipboard(value);
-    if (!copied) return;
+    if (!copied) {
+      onNotify?.({
+        message: "ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาคัดลอกจากช่องรหัส",
+        tone: "info",
+      });
+      return;
+    }
     setCopiedKey(key);
+    onNotify?.({
+      message: `คัดลอกบัญชีทดสอบ ${roleLabel} แล้ว`,
+      tone: "check",
+    });
     if (copyTimerRef.current !== null) {
       window.clearTimeout(copyTimerRef.current);
     }
@@ -152,7 +138,10 @@ export function ProjectsSection({
               <span className="work-title">{item.title}</span>
               <span className="work-sub">{item.role}</span>
             </span>
-            <span className="work-state">{item.status}</span>
+            <span className="work-state">
+              <span className="live-dot" aria-hidden="true" />
+              {item.status}
+            </span>
           </button>
         ))}
       </div>
@@ -188,7 +177,10 @@ export function ProjectsSection({
             <span className="work-order">{project.role}</span>
             <h3 className="work-detail-title">{project.title}</h3>
           </div>
-          <span className="work-state">{project.status}</span>
+          <span className="work-state">
+            <span className="live-dot" aria-hidden="true" />
+            {project.status}
+          </span>
         </div>
 
         <p className="work-desc">{project.description}</p>
@@ -209,7 +201,10 @@ export function ProjectsSection({
 
         {project.credentials ? (
           <div className="credential-box">
-            <p className="credential-title">Test login · กดใช้ได้เลย</p>
+            <p className="credential-title">
+              <FiKey size={11} aria-hidden="true" />
+              <span>Test login · กดใช้ได้เลย</span>
+            </p>
             {project.credentials.map((account) => {
               const isCopied = copiedKey === account.username;
               const copyPayload = `${account.username} / ${account.password}`;
@@ -224,7 +219,7 @@ export function ProjectsSection({
                   <button
                     type="button"
                     className={`cred-copy-btn${isCopied ? " is-copied" : ""}`}
-                    onClick={() => void handleCopy(account.username, copyPayload)}
+                    onClick={() => void handleCopy(account.username, copyPayload, account.role)}
                     aria-label={`คัดลอกบัญชีทดสอบ ${account.role} (${copyPayload})`}
                   >
                     {isCopied ? (
@@ -286,4 +281,4 @@ export function ProjectsSection({
       </div>
     </section>
   );
-}
+});

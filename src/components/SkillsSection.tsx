@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import { memo, type CSSProperties } from "react";
 import { resumeData } from "@/lib/data";
 
 const categoryOrder = ["Frontend", "Backend", "Language", "AI", "Design"];
@@ -75,7 +75,7 @@ function SkillGroup({
     <div>
       <h3 className="skill-group-title">{category}</h3>
       {items.map((skill, index) => (
-        <div className="skill-row" key={skill.name}>
+        <div className="skill-row" key={skill.name} tabIndex={0}>
           <span className="skill-name">{skill.name}</span>
           <SkillScale
             level={skill.level}
@@ -93,7 +93,7 @@ export interface SkillsSectionProps {
   isActive?: boolean;
 }
 
-export function SkillsSection({
+export const SkillsSection = memo(function SkillsSection({
   part = "both",
   isActive = true,
 }: SkillsSectionProps) {
@@ -189,4 +189,4 @@ export function SkillsSection({
       </div>
     </section>
   );
-}
+});

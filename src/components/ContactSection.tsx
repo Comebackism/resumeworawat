@@ -1,7 +1,10 @@
 "use client";
 
+import { memo, useEffect, useRef, useState } from "react";
 import {
   FiArrowUpRight,
+  FiCheck,
+  FiCopy,
   FiGithub,
   FiLinkedin,
   FiMail,
@@ -9,16 +12,53 @@ import {
   FiScissors,
 } from "react-icons/fi";
 import { resumeData } from "@/lib/data";
+import { copyTextToClipboard } from "@/lib/clipboard";
+import type { ToastPayload } from "@/components/book/LogbookToast";
 
 export interface ContactSectionProps {
   part?: "left" | "right" | "both";
   onNavigate?: (spread: number) => void;
+  onNotify?: (payload: ToastPayload) => void;
 }
 
-export function ContactSection({
+export const ContactSection = memo(function ContactSection({
   part = "both",
   onNavigate,
+  onNotify,
 }: ContactSectionProps) {
+  const [emailCopied, setEmailCopied] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleCopyEmail = async () => {
+    const copied = await copyTextToClipboard(resumeData.email);
+    if (!copied) {
+      onNotify?.({
+        message: "ไม่สามารถคัดลอกอีเมลอัตโนมัติได้ กรุณาคัดลอกจากลิงก์",
+        tone: "info",
+      });
+      return;
+    }
+    setEmailCopied(true);
+    onNotify?.({
+      message: "คัดลอกอีเมลแล้ว",
+      tone: "check",
+    });
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+    }
+    copyTimerRef.current = window.setTimeout(() => {
+      setEmailCopied(false);
+      copyTimerRef.current = null;
+    }, 1800);
+  };
   const leftPage = (
     <div className="page page--left page--spread page--contact-left" id="contact">
       <div className="record-line">
@@ -82,10 +122,28 @@ export function ContactSection({
         <p className="request-slip-title">Service request</p>
         <div className="request-row">
           <span className="request-key">Email</span>
-          <span className="request-val">
+          <span className="request-val request-val--email">
             <a className="text-link" href={`mailto:${resumeData.email}`}>
               {resumeData.email}
             </a>
+            <button
+              type="button"
+              className={`cred-copy-btn request-copy-btn${emailCopied ? " is-copied" : ""}`}
+              onClick={() => void handleCopyEmail()}
+              aria-label={`คัดลอกอีเมล ${resumeData.email}`}
+            >
+              {emailCopied ? (
+                <>
+                  <FiCheck size={11} aria-hidden="true" />
+                  <span>คัดลอกแล้ว</span>
+                </>
+              ) : (
+                <>
+                  <FiCopy size={11} aria-hidden="true" />
+                  <span>คัดลอก</span>
+                </>
+              )}
+            </button>
           </span>
         </div>
         <div className="request-row">
@@ -157,4 +215,4 @@ export function ContactSection({
       </div>
     </section>
   );
-}
+});

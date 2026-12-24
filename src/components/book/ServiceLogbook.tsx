@@ -1,11 +1,23 @@
 "use client";
 
-import { useState, type CSSProperties, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { BOOK_SPREADS, TOTAL_LEAVES, getBookShift } from "@/lib/bookConfig";
 import { useBookEngine } from "@/hooks/useBookEngine";
 import { BookLeaf } from "@/components/book/BookLeaf";
 import { BookControls } from "@/components/book/BookControls";
 import { FrontCover } from "@/components/book/CoverPages";
+import {
+  LogbookToast,
+  type ToastPayload,
+  type ToastState,
+} from "@/components/book/LogbookToast";
 import { HeroSection } from "@/components/HeroSection";
 import { ExperienceSection } from "@/components/ExperienceSection";
 import { SkillsSection } from "@/components/SkillsSection";
@@ -20,6 +32,41 @@ interface ServiceLogbookProps {
 export function ServiceLogbook({ footer }: ServiceLogbookProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [activeProjectIndex, setActiveProjectIndex] = useState(0);
+  const [toast, setToast] = useState<ToastState | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+  const toastIdRef = useRef(0);
+
+  const dismissToast = useCallback(() => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = null;
+    }
+    setToast(null);
+  }, []);
+
+  const showToast = useCallback((payload: ToastPayload) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastIdRef.current += 1;
+    setToast({
+      id: toastIdRef.current,
+      message: payload.message,
+      tone: payload.tone ?? "info",
+    });
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast(null);
+      toastTimerRef.current = null;
+    }, 2400);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
 
   const {
     spread,
@@ -47,6 +94,18 @@ export function ServiceLogbook({ footer }: ServiceLogbookProps) {
     onStageClickCapture,
   } = useBookEngine(drawerOpen);
 
+  const handleOpenBook = useCallback(() => {
+    goToSpread(1);
+  }, [goToSpread]);
+
+  const handleToggleSound = useCallback(() => {
+    const next = toggleSound();
+    showToast({
+      message: next ? "เปิดเสียงพลิกกระดาษแล้ว" : "ปิดเสียงพลิกกระดาษแล้ว",
+      tone: next ? "sound-on" : "sound-off",
+    });
+  }, [toggleSound, showToast]);
+
   const currentMeta = BOOK_SPREADS[spread] ?? BOOK_SPREADS[0];
   const bookShift = getBookShift(spread);
   const leftPages = Math.min(5, spread);
@@ -59,7 +118,7 @@ export function ServiceLogbook({ footer }: ServiceLogbookProps) {
         currentSpread={spread}
         open={drawerOpen}
         onOpenChange={setDrawerOpen}
-        onSelectSpread={(next) => goToSpread(next)}
+        onSelectSpread={goToSpread}
       />
 
       <main className="site-shell" id="main-content" tabIndex={-1}>
@@ -145,11 +204,11 @@ export function ServiceLogbook({ footer }: ServiceLogbookProps) {
                     canTurnPrev={spread === 1}
                     frontLabel="ปกหน้า"
                     backLabel="โปรไฟล์"
-                    front={<FrontCover onOpen={() => goToSpread(1)} />}
+                    front={<FrontCover onOpen={handleOpenBook} isMobile={false} />}
                     back={
                       <HeroSection
                         part="left"
-                        onNavigate={(target) => goToSpread(target)}
+                        onNavigate={goToSpread}
                         hasOpened={hasOpened}
                       />
                     }
@@ -171,7 +230,7 @@ export function ServiceLogbook({ footer }: ServiceLogbookProps) {
                     front={
                       <HeroSection
                         part="right"
-                        onNavigate={(target) => goToSpread(target)}
+                        onNavigate={goToSpread}
                         hasOpened={hasOpened}
                       />
                     }
@@ -212,6 +271,7 @@ export function ServiceLogbook({ footer }: ServiceLogbookProps) {
                         part="left"
                         activeIndex={activeProjectIndex}
                         onSelectIndex={setActiveProjectIndex}
+                        onNotify={showToast}
                       />
                     }
                     onTurnNext={turnNext}
@@ -233,12 +293,14 @@ export function ServiceLogbook({ footer }: ServiceLogbookProps) {
                         part="right"
                         activeIndex={activeProjectIndex}
                         onSelectIndex={setActiveProjectIndex}
+                        onNotify={showToast}
                       />
                     }
                     back={
                       <ContactSection
                         part="left"
-                        onNavigate={(target) => goToSpread(target)}
+                        onNavigate={goToSpread}
+                        onNotify={showToast}
                       />
                     }
                     onTurnNext={turnNext}
@@ -257,7 +319,8 @@ export function ServiceLogbook({ footer }: ServiceLogbookProps) {
                     front={
                       <ContactSection
                         part="right"
-                        onNavigate={(target) => goToSpread(target)}
+                        onNavigate={goToSpread}
+                        onNotify={showToast}
                       />
                     }
                     onTurnNext={turnNext}
@@ -270,7 +333,7 @@ export function ServiceLogbook({ footer }: ServiceLogbookProps) {
                 <TabRail
                   currentSpread={spread}
                   hasOpened={hasOpened}
-                  onSelectSpread={(next) => goToSpread(next)}
+                  onSelectSpread={goToSpread}
                 />
               </div>
             </div>
@@ -304,7 +367,7 @@ export function ServiceLogbook({ footer }: ServiceLogbookProps) {
                   {
                     index: 0,
                     isCover: true,
-                    node: <FrontCover onOpen={() => goToSpread(1)} />,
+                    node: <FrontCover onOpen={handleOpenBook} isMobile={isMobile} />,
                   },
                   {
                     index: 1,
@@ -312,7 +375,7 @@ export function ServiceLogbook({ footer }: ServiceLogbookProps) {
                     node: (
                       <HeroSection
                         part="both"
-                        onNavigate={(target) => goToSpread(target)}
+                        onNavigate={goToSpread}
                         hasOpened={hasOpened}
                       />
                     ),
@@ -335,6 +398,7 @@ export function ServiceLogbook({ footer }: ServiceLogbookProps) {
                         part="both"
                         activeIndex={activeProjectIndex}
                         onSelectIndex={setActiveProjectIndex}
+                        onNotify={showToast}
                       />
                     ),
                   },
@@ -344,7 +408,8 @@ export function ServiceLogbook({ footer }: ServiceLogbookProps) {
                     node: (
                       <ContactSection
                         part="both"
-                        onNavigate={(target) => goToSpread(target)}
+                        onNavigate={goToSpread}
+                        onNotify={showToast}
                       />
                     ),
                   },
@@ -380,13 +445,15 @@ export function ServiceLogbook({ footer }: ServiceLogbookProps) {
             soundEnabled={soundEnabled}
             onPrev={turnPrev}
             onNext={turnNext}
-            onSelectSpread={(next) => goToSpread(next)}
-            onToggleSound={toggleSound}
+            onSelectSpread={goToSpread}
+            onToggleSound={handleToggleSound}
           />
         </div>
 
         {footer}
       </main>
+
+      <LogbookToast toast={toast} onDismiss={dismissToast} />
     </>
   );
 }

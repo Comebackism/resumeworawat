@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import { memo, type CSSProperties } from "react";
 import { FiCheck } from "react-icons/fi";
 import { resumeData } from "@/lib/data";
 
@@ -9,7 +9,7 @@ export interface ExperienceSectionProps {
   isActive?: boolean;
 }
 
-export function ExperienceSection({
+export const ExperienceSection = memo(function ExperienceSection({
   part = "both",
   isActive = true,
 }: ExperienceSectionProps) {
@@ -121,4 +121,4 @@ export function ExperienceSection({
       </div>
     </section>
   );
-}
+});

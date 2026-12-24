@@ -1,5 +1,6 @@
 "use client";
 
+import { memo } from "react";
 import { FiChevronLeft, FiChevronRight, FiVolume2, FiVolumeX } from "react-icons/fi";
 import { BOOK_SPREADS, MAX_SPREAD, MIN_SPREAD } from "@/lib/bookConfig";
 
@@ -12,7 +13,7 @@ interface BookControlsProps {
   onToggleSound: () => void;
 }
 
-export function BookControls({
+export const BookControls = memo(function BookControls({
   spread,
   soundEnabled,
   onPrev,
@@ -35,6 +36,9 @@ export function BookControls({
       >
         <FiChevronLeft size={16} aria-hidden="true" />
         <span>ก่อนหน้า</span>
+        <kbd className="ctrl-kbd" aria-hidden="true">
+          ←
+        </kbd>
       </button>
 
       <div className="ctrl-center">
@@ -57,8 +61,11 @@ export function BookControls({
               onClick={() => onSelectSpread(item.spread)}
               aria-label={`ไปที่${item.label}`}
               aria-current={spread === item.spread ? "page" : undefined}
-              title={item.label}
-            />
+            >
+              <span className="ctrl-dot-tip" aria-hidden="true">
+                {item.label}
+              </span>
+            </button>
           ))}
         </div>
       </div>
@@ -71,6 +78,9 @@ export function BookControls({
           disabled={!canNext}
           aria-label="พลิกไปหน้าถัดไป"
         >
+          <kbd className="ctrl-kbd" aria-hidden="true">
+            →
+          </kbd>
           <span>ถัดไป</span>
           <FiChevronRight size={16} aria-hidden="true" />
         </button>
@@ -92,4 +102,4 @@ export function BookControls({
       </div>
     </div>
   );
-}
+});

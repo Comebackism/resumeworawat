@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties, type MouseEvent } from "react";
+import { memo, useEffect, useRef, type CSSProperties, type MouseEvent } from "react";
 import { FiArrowUpRight, FiMenu, FiX } from "react-icons/fi";
 import { INDEX_TABS, MAX_SPREAD, MOBILE_MENU_ITEMS } from "@/lib/bookConfig";
 
@@ -10,7 +10,7 @@ interface TabRailProps {
   onSelectSpread: (spread: number) => void;
 }
 
-export function TabRail({
+export const TabRail = memo(function TabRail({
   currentSpread,
   hasOpened,
   onSelectSpread,
@@ -44,7 +44,7 @@ export function TabRail({
       ))}
     </nav>
   );
-}
+});
 
 interface MobileBarProps {
   currentSpread: number;
@@ -53,7 +53,7 @@ interface MobileBarProps {
   onSelectSpread: (spread: number) => void;
 }
 
-export function MobileBar({
+export const MobileBar = memo(function MobileBar({
   currentSpread,
   open,
   onOpenChange,
@@ -137,29 +137,36 @@ export function MobileBar({
           <div
             className="mobile-backdrop"
             aria-hidden="true"
-            onClick={() => onOpenChange(false)}
+            onClick={() => {
+              onOpenChange(false);
+              buttonRef.current?.focus();
+            }}
           />
           <nav className="mobile-menu" id="mobile-menu" ref={panelRef} aria-label="สารบัญบันทึก">
             <p className="mobile-menu-label">Index / สารบัญ</p>
-            {MOBILE_MENU_ITEMS.map((section) => (
-              <a
-                key={section.id}
-                href={section.hash}
-                aria-current={currentSpread === section.spread ? "page" : undefined}
-                onClick={handleSelect(section.spread)}
-              >
-                <span className="mobile-menu-item-title">
-                  <span className="mobile-menu-code">{section.code}</span>
-                  <span>{section.label}</span>
-                </span>
-                <span>
-                  <FiArrowUpRight size={15} aria-hidden="true" />
-                </span>
-              </a>
-            ))}
+            {MOBILE_MENU_ITEMS.map((section) => {
+              const isCurrent = currentSpread === section.spread;
+              return (
+                <a
+                  key={section.id}
+                  href={section.hash}
+                  aria-current={isCurrent ? "page" : undefined}
+                  onClick={handleSelect(section.spread)}
+                >
+                  <span className="mobile-menu-item-title">
+                    <span className="mobile-menu-code">{section.code}</span>
+                    <span>{section.label}</span>
+                  </span>
+                  <span className="mobile-menu-end">
+                    {isCurrent ? <span className="mobile-menu-badge">หน้านี้</span> : null}
+                    <FiArrowUpRight size={15} aria-hidden="true" />
+                  </span>
+                </a>
+              );
+            })}
           </nav>
         </>
       ) : null}
     </>
   );
-}
+});

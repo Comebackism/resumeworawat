@@ -99,7 +99,7 @@ export interface BookEngineReturn {
   hasOpened: boolean;
   hintNudge: boolean;
   soundEnabled: boolean;
-  toggleSound: () => void;
+  toggleSound: () => boolean;
   goToSpread: (target: number, options?: { instant?: boolean; silent?: boolean }) => void;
   turnNext: () => void;
   turnPrev: () => void;
@@ -246,16 +246,41 @@ export function useBookEngine(isDrawerOpen = false): BookEngineReturn {
     }
   }, []);
 
-  const toggleSound = useCallback(() => {
-    setSoundEnabled((prev) => {
-      const next = !prev;
-      soundEnabledRef.current = next;
-      if (next) {
-        playPaperSound(false);
-      }
-      return next;
-    });
+  const toggleSound = useCallback((): boolean => {
+    const next = !soundEnabledRef.current;
+    soundEnabledRef.current = next;
+    setSoundEnabled(next);
+    if (next) {
+      playPaperSound(false);
+    }
+    return next;
   }, [playPaperSound]);
+
+  const resetScrollForSpread = useCallback((targetSpread: number) => {
+    const mobileScroll =
+      mobilePageRefs.current[targetSpread]?.querySelector<HTMLElement>(".mobile-page-scroll");
+    if (mobileScroll && mobileScroll.scrollTop > 0) {
+      mobileScroll.scrollTop = 0;
+    }
+
+    if (targetSpread > 0) {
+      const leftScroll = leafRefs.current[targetSpread - 1]?.querySelector<HTMLElement>(
+        ".leaf-face--back .page-scroll-body",
+      );
+      if (leftScroll && leftScroll.scrollTop > 0) {
+        leftScroll.scrollTop = 0;
+      }
+    }
+
+    if (targetSpread < TOTAL_LEAVES) {
+      const rightScroll = leafRefs.current[targetSpread]?.querySelector<HTMLElement>(
+        ".leaf-face--front .page-scroll-body",
+      );
+      if (rightScroll && rightScroll.scrollTop > 0) {
+        rightScroll.scrollTop = 0;
+      }
+    }
+  }, []);
 
   const applyDesktopDOM = useCallback((now: number) => {
     const angles = anglesRef.current;
@@ -538,6 +563,10 @@ export function useBookEngine(isDrawerOpen = false): BookEngineReturn {
         setHasOpened(true);
       }
 
+      if (next !== prev) {
+        resetScrollForSpread(next);
+      }
+
       if (!options?.silent) {
         updateUrlHash(next);
       }
@@ -611,7 +640,14 @@ export function useBookEngine(isDrawerOpen = false): BookEngineReturn {
 
       ensureLoop();
     },
-    [cancelAutoOpen, ensureLoop, playPaperSound, syncAllDOMImmediate, updateUrlHash],
+    [
+      cancelAutoOpen,
+      ensureLoop,
+      playPaperSound,
+      resetScrollForSpread,
+      syncAllDOMImmediate,
+      updateUrlHash,
+    ],
   );
 
   const turnNext = useCallback(() => {
@@ -1015,17 +1051,24 @@ export function useBookEngine(isDrawerOpen = false): BookEngineReturn {
 
         if (Math.abs(dx) > Math.abs(dy) * 1.15) {
           const cur = spreadRef.current;
+          let nextIdx = -1;
           if (dx < 0 && cur < MAX_SPREAD) {
             drag.direction = "next";
             drag.targetIndex = cur;
             drag.mode = "turn";
+            nextIdx = cur + 1;
           } else if (dx > 0 && cur > MIN_SPREAD) {
             drag.direction = "prev";
             drag.targetIndex = cur - 1;
             drag.mode = "turn";
+            nextIdx = cur - 1;
           } else {
             drag.mode = "scroll";
             return;
+          }
+
+          if (nextIdx >= MIN_SPREAD && nextIdx <= MAX_SPREAD) {
+            resetScrollForSpread(nextIdx);
           }
 
           try {
@@ -1060,7 +1103,7 @@ export function useBookEngine(isDrawerOpen = false): BookEngineReturn {
       mobileStartTimesRef.current[drag.targetIndex] = 0;
       applyMobileDOM(now);
     },
-    [applyMobileDOM],
+    [applyMobileDOM, resetScrollForSpread],
   );
 
   const finishMobileDrag = useCallback(
