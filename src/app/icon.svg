@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <!-- Right cream paper block edge -->
+  <rect x="10" y="6" width="49" height="52" rx="8" fill="#f3efe3" />
+  <line x1="55.5" y1="10" x2="55.5" y2="54" stroke="#c8ba9d" stroke-width="1" />
+
+  <!-- PSU Navy cloth hardcover -->
+  <rect x="5" y="4" width="49" height="56" rx="8" fill="#0c2236" stroke="#19a7c4" stroke-width="2" />
+
+  <!-- Left spine binding band -->
+  <path d="M13 5H15V59H13C9.13401 59 6 55.866 6 52V12C6 8.13401 9.13401 5 13 5Z" fill="#071725" />
+  <line x1="15.5" y1="6" x2="15.5" y2="58" stroke="#19a7c4" stroke-opacity="0.45" stroke-width="1.2" />
+
+  <!-- Inner manila debossed corner accent -->
+  <rect x="19" y="10" width="30" height="44" rx="3" stroke="#d9bd8f" stroke-opacity="0.42" stroke-width="1.2" />
+
+  <!-- Bold geometric W monogram (Worawat) -->
+  <path
+    d="M22.5 21.5L27 42.5L34 26.5L41 42.5L45.5 21.5"
+    stroke="#f3efe3"
+    stroke-width="4.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Cyan bookmark ribbon accent -->
+  <path d="M18 56H24V63L21 60.5L18 63V56Z" fill="#19a7c4" />
+</svg>
